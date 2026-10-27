@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class IKFeet : MonoBehaviour
 {
+    [SerializeField]
+    private CharacterController controller;
     //A reference to the animator handling the animations
     [SerializeField]
     private Animator animator;

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.XR;
 using UnityEngine.UIElements;
 
 public class PlayerMovementScript : MonoBehaviour
@@ -19,6 +20,9 @@ public class PlayerMovementScript : MonoBehaviour
     [Header("References")]
     [SerializeField]
     private Transform cameraTransform;
+
+    [SerializeField]
+    private GameObject flashLight;
 
 
     /// <summary>
@@ -41,6 +45,10 @@ public class PlayerMovementScript : MonoBehaviour
     private bool isAimingFlashlight = false;
     private int aimCounter = 0;
 
+    private Animator animator;
+    private string forwardSpeed = "ForwardSpeed";
+    private string rightSpeed = "RightSpeed";
+
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -51,6 +59,8 @@ public class PlayerMovementScript : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
+        GetVelocity();
+
         GetCurrentVelocity();
         CalculateMoveDirection();
         HandleMovement();
@@ -68,6 +78,14 @@ public class PlayerMovementScript : MonoBehaviour
         if (!characterController)
         {
             Debug.LogError($"{this.gameObject} is missing a Character Controller");
+        }
+
+
+        animator = GetComponentInChildren<Animator>();
+
+        if (!animator)
+        {
+            Debug.LogError($"{this.gameObject} is missing an Animator");
         }
     }
 
@@ -110,7 +128,7 @@ public class PlayerMovementScript : MonoBehaviour
 
         if (movementInput != Vector2.zero)
         {
-            Quaternion targetRotation = Quaternion.LookRotation(moveDirection);
+            Quaternion targetRotation = Quaternion.LookRotation(forward);
             transform.rotation = targetRotation;
         }
     }
@@ -130,6 +148,16 @@ public class PlayerMovementScript : MonoBehaviour
     private void MovePlayer()
     {
         characterController.Move(playerVelocity * Time.deltaTime);
+    }
+
+    private void GetVelocity()
+    {
+        Vector2 newMove = movementInput;
+        newMove.Normalize();
+        animator.SetFloat(forwardSpeed, newMove.y, 0.1f, Time.deltaTime);
+        animator.SetFloat(rightSpeed, newMove.x, 0.1f, Time.deltaTime);
+
+        Debug.Log($"(" + movementInput.y + ", " + movementInput.x + ")");
     }
 
     /// <summary>
@@ -154,12 +182,12 @@ public class PlayerMovementScript : MonoBehaviour
         if (aimCounter == 2)
         {
             isAimingFlashlight = true;
-            Debug.Log("Aiming the flashlight!");
+            flashLight.SetActive(isAimingFlashlight);
         }
         else if (aimCounter == 0) // One more call turns the flashlight off (mouse up)
         {
             isAimingFlashlight = false;
-            Debug.Log("No longer aiming the flashlight.");
+            flashLight.SetActive(isAimingFlashlight);
         }
     }
 }
