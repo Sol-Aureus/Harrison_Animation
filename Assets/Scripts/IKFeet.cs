@@ -33,6 +33,7 @@ public class IKFeet : MonoBehaviour
     //This function will be called every frame that the IKs are set to refresh
     private void OnAnimatorIK(int layerIndex)
     {
+        Debug.Log("animating");
         //We call the footIK function for each foot
         FootIK(AvatarIKGoal.LeftFoot, animator.GetFloat(leftIKWeightParamName));
         FootIK(AvatarIKGoal.RightFoot, animator.GetFloat(rightIKWeightParamName));

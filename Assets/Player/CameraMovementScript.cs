@@ -22,6 +22,9 @@ public class CameraMovementScript : MonoBehaviour
     {
         defaultPosition = cameraObject.transform.localPosition;
         defaultPosition.z = -followDistance; // Set the default position based on follow distance
+
+        Cursor.visible = false;
+        Cursor.lockState = CursorLockMode.Locked;
     }
 
     private void Update()
@@ -43,7 +46,10 @@ public class CameraMovementScript : MonoBehaviour
 
     private void HandleCameraMovement()
     {
-        transform.position = Vector3.Lerp(transform.position, followTarget.position + followOffset, followSpeed * Time.deltaTime);
+        Quaternion yawRotation = Quaternion.Euler(0, rotationX, 0);
+        Vector3 targetPosition = followTarget.position + yawRotation * followOffset;
+
+        transform.position = Vector3.Lerp(transform.position, targetPosition, followSpeed * Time.deltaTime);
     }
 
     private void HandleCameraCollision()
